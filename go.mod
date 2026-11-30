@@ -6,8 +6,8 @@ require (
 	dario.cat/mergo v1.0.2
 	github.com/containernetworking/cni v1.3.1
 	github.com/containernetworking/plugins v1.10.0
-	github.com/fluxcd/pkg/apis/meta v1.39.0
-	github.com/fluxcd/pkg/runtime v0.123.0
+	github.com/fluxcd/pkg/apis/meta v1.40.0
+	github.com/fluxcd/pkg/runtime v0.124.0
 	github.com/fsnotify/fsnotify v1.10.1
 	github.com/gaissmai/extnetip v1.4.1
 	github.com/k8snetworkplumbingwg/network-attachment-definition-client v1.7.7
@@ -20,11 +20,11 @@ require (
 	github.com/telekom/t-caas-go-library v0.1.8
 	go.uber.org/zap v1.28.0
 	gomodules.xyz/jsonpatch/v2 v2.5.0
-	k8s.io/api v0.37.2
-	k8s.io/apiextensions-apiserver v0.37.2
-	k8s.io/apimachinery v0.37.2
-	k8s.io/client-go v0.37.2
-	k8s.io/code-generator v0.37.2
+	k8s.io/api v0.37.3
+	k8s.io/apiextensions-apiserver v0.37.3
+	k8s.io/apimachinery v0.37.3
+	k8s.io/client-go v0.37.3
+	k8s.io/code-generator v0.37.3
 	k8s.io/kube-openapi v0.0.0-20260821135717-be32def86098
 	k8s.io/utils v0.0.0-20261023123148-ca04ba58ecab
 	sigs.k8s.io/controller-runtime v0.25.3

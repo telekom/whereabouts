@@ -242,7 +242,7 @@ github.com/spf13/pflag
 github.com/telekom/t-caas-go-library/pkg/certrotation
 github.com/telekom/t-caas-go-library/pkg/netutil
 # github.com/telekom/whereabouts/api v0.0.0 => ./api
-## explicit; go 1.27.4
+## explicit; go 1.26.0
 github.com/telekom/whereabouts/api/whereabouts.cni.cncf.io/v1alpha1
 # github.com/tidwall/match v1.2.0
 ## explicit; go 1.15

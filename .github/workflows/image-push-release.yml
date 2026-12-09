@@ -28,6 +28,9 @@ jobs:
           go-version-file: go.mod
           cache: false
 
+      - name: Verify api module requirement
+        run: make verify-api-require
+
       - name: Build and Test
         run: make test
 

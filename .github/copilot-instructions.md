@@ -64,6 +64,7 @@ make kind COMPUTE_NODES=3             # Custom worker count
 - Test entity helpers live alongside production code with `//go:build test` tag
 
 ### CRD Types (`api/whereabouts.cni.cncf.io/v1alpha1/`)
+- `api/` is its own Go module (`github.com/telekom/whereabouts/api`), vendored into the root via a `replace`; never import root packages from it, and run `go mod vendor` after editing it
 - Standard kubebuilder markers: `+genclient`, `+kubebuilder:object:root=true`
 - Auto-generated code in `pkg/generated/` — regenerate with `hack/update-codegen.sh`, verify with `hack/verify-codegen.sh`
 - Never edit `zz_generated.deepcopy.go` manually

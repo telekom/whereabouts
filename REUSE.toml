@@ -119,7 +119,7 @@ SPDX-License-Identifier = "CC0-1.0"
 
 # License and notice files
 [[annotations]]
-path = ["LICENSE", "NOTICE"]
+path = ["LICENSE", "NOTICE", "api/LICENSE", "api/NOTICE"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2019 k8snetworkplumbingwg"
 SPDX-License-Identifier = "Apache-2.0"

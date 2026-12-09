@@ -29,8 +29,8 @@ GOLANGCI_LINT := $(BIN_DIR)/golangci-lint
 # ---------------------------------------------------------------
 GIT_SHA := $(shell git rev-parse --short HEAD 2>/dev/null)
 GIT_TREE_STATE := $(shell test -n "$$(git status --porcelain --untracked-files=no 2>/dev/null)" && echo dirty || echo clean)
-GIT_TAG := $(shell git describe --tags --abbrev=0 --exact-match 2>/dev/null)
-GIT_TAG_LAST := $(shell git describe --tags --abbrev=0 2>/dev/null)
+GIT_TAG := $(shell git describe --tags --match 'v[0-9]*' --abbrev=0 --exact-match 2>/dev/null)
+GIT_TAG_LAST := $(shell git describe --tags --match 'v[0-9]*' --abbrev=0 2>/dev/null)
 VERSION ?= $(GIT_TAG_LAST)
 RELEASE_STATUS := $(if $(strip $(GIT_TAG)),released,unreleased)
 VERSION_PKG := github.com/telekom/whereabouts/pkg/version
@@ -65,10 +65,10 @@ generate: $(CONTROLLER_GEN) ## Generate deepcopy and clientsets/informers/lister
 	$(CONTROLLER_GEN) object paths="./api/whereabouts.cni.cncf.io/..."
 	hack/update-codegen.sh
 	rm -rf github.com
-	$(GO) mod vendor # refresh the vendored copy of the api module
 
 .PHONY: generate-api
 generate-api: manifests generate ## Generate all API artifacts (CRDs + deepcopy + clientsets).
+	$(GO) mod vendor # refresh the vendored copy of the api module
 
 .PHONY: verify-generate-api
 verify-generate-api: generate-api ## Verify all generated API artifacts are committed.
@@ -107,6 +107,7 @@ verify-release-docs: ## Verify release docs and workflow guardrails.
 .PHONY: fmt
 fmt: ## Run go fmt against code.
 	$(GO) fmt ./...
+	$(GO) -C api fmt ./...
 
 .PHONY: vet
 vet: ## Run go vet against code.
@@ -244,3 +245,11 @@ chart-prepare-release: | $(YQ) ; ## Prepare chart for release.
 .PHONY: chart-push-release
 chart-push-release: ## Push release chart.
 	@GITHUB_TAG="$${GITHUB_TAG}" GITHUB_TOKEN="$${GITHUB_TOKEN}" GITHUB_REPO_OWNER="$${GITHUB_REPO_OWNER}" hack/release/chart-push.sh
+
+.PHONY: verify-api-require
+verify-api-require: ## Fail while go.mod requires the api module at v0.0.0 (unresolvable outside this repo).
+	@if grep -qE '^[[:space:]]*(require[[:space:]]+)?github\.com/telekom/whereabouts/api v0\.0\.0([[:space:]]|$$)' go.mod; then \
+		echo "go.mod requires github.com/telekom/whereabouts/api v0.0.0, which consumers of the root module cannot resolve." >&2; \
+		echo "Run: go get github.com/telekom/whereabouts/api@main && go mod tidy && go mod vendor" >&2; \
+		exit 1; \
+	fi

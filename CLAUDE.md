@@ -63,7 +63,7 @@ make generate-api
 make update-deps
 # This runs: go mod tidy (api/ and root) && go mod vendor && go mod verify
 # api/ is its own module, vendored via a replace: after editing api/, run
-# `go mod vendor` (or `make generate`), otherwise builds use the stale copy.
+# `go mod vendor` (or `make generate-api`), otherwise builds use the stale copy.
 ```
 
 ### Local Development Cluster

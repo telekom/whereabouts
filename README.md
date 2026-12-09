@@ -602,7 +602,7 @@ The CRD Go types are a separate module, so consumers don't inherit the plugin's 
 go get github.com/telekom/whereabouts/api@vX.Y.Z
 ```
 
-Each release tag `vX.Y.Z` is mirrored to `api/vX.Y.Z` by CI.
+Each release tag `vX.Y.Z` is mirrored to `api/vX.Y.Z` by CI, starting with the first release that contains the module (until then, use `@main`). When you switch to it, upgrade or drop any requirement on the root module `github.com/telekom/whereabouts` at a version that still contains `api/`, otherwise Go reports an ambiguous import. The typed clientset, listers and informers stay in the root module (`pkg/generated`).
 
 ## Troubleshooting
 

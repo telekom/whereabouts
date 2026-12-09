@@ -26,6 +26,8 @@ jobs:
       with:
         go-version-file: go.mod
         cache: false
+    - name: Verify api module requirement
+      run: make verify-api-require
     - name: Build binaries
       env:
         GOARCH: ${{ matrix.arch }}

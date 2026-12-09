@@ -1,6 +1,6 @@
 module github.com/telekom/whereabouts/api
 
-go 1.27.4
+go 1.26.0
 
 require k8s.io/apimachinery v0.37.3
 

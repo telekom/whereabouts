@@ -65,6 +65,7 @@ generate: $(CONTROLLER_GEN) ## Generate deepcopy and clientsets/informers/lister
 	$(CONTROLLER_GEN) object paths="./api/whereabouts.cni.cncf.io/..."
 	hack/update-codegen.sh
 	rm -rf github.com
+	$(GO) mod vendor # refresh the vendored copy of the api module
 
 .PHONY: generate-api
 generate-api: manifests generate ## Generate all API artifacts (CRDs + deepcopy + clientsets).
@@ -73,6 +74,7 @@ generate-api: manifests generate ## Generate all API artifacts (CRDs + deepcopy 
 verify-generate-api: generate-api ## Verify all generated API artifacts are committed.
 	git diff --exit-code -- \
 		api/whereabouts.cni.cncf.io \
+		vendor/github.com/telekom/whereabouts/api \
 		config \
 		deployment/whereabouts-chart/crds \
 		hack/openapi-violations.list \
@@ -108,7 +110,8 @@ fmt: ## Run go fmt against code.
 
 .PHONY: vet
 vet: ## Run go vet against code.
-	$(GO) vet ./cmd/... ./pkg/... ./internal/... ./api/whereabouts.cni.cncf.io/...
+	$(GO) vet ./cmd/... ./pkg/... ./internal/...
+	$(GO) -C api vet ./...
 
 ##@ Testing
 
@@ -132,14 +135,17 @@ test-envtest: ## Characterize IPAM, snapshot patches and certificate rotation ag
 .PHONY: lint-staticcheck
 lint-staticcheck: $(STATICCHECK) ## Run staticcheck.
 	$(STATICCHECK) -checks=inherit,-SA1019 ./...
+	cd api && $(STATICCHECK) -checks=inherit,-SA1019 ./...
 
 .PHONY: lint
 lint: $(GOLANGCI_LINT) ## Run golangci-lint.
 	$(GOLANGCI_LINT) run --timeout=5m ./...
+	cd api && $(GOLANGCI_LINT) run --timeout=5m ./...
 
 .PHONY: lint-fix
 lint-fix: $(GOLANGCI_LINT) ## Run golangci-lint with auto-fix.
 	$(GOLANGCI_LINT) run --timeout=5m --fix ./...
+	cd api && $(GOLANGCI_LINT) run --timeout=5m --fix ./...
 
 ##@ Build
 
@@ -195,6 +201,7 @@ kind-helm: ## Create a KinD cluster with whereabouts installed (Helm).
 
 .PHONY: update-deps
 update-deps: ## Update Go dependencies.
+	$(GO) -C api mod tidy
 	$(GO) mod tidy
 	$(GO) mod vendor
 	$(GO) mod verify

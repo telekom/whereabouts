@@ -35,7 +35,9 @@ updates:
       - "dependencies"
       - "go"
   - package-ecosystem: gomod
-    directory: /
+    directories:
+      - /
+      - /api
     allow:
       - dependency-type: all
     ignore:

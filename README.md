@@ -596,6 +596,14 @@ The typeface used in the logo is [AZONIX](https://www.dafont.com/azonix.font), b
 
 The IPAM configuration format (JSON `ipam` block) is stable and follows semver. CRD API types in `whereabouts.cni.cncf.io/v1alpha1` are pre-GA: while we avoid breaking changes, the `v1alpha1` designation means the schema may evolve. The internal Go packages (`pkg/allocate`, `pkg/storage`, etc.) are not part of the public API.
 
+The CRD Go types are a separate module, so consumers don't inherit the plugin's dependencies:
+
+```
+go get github.com/telekom/whereabouts/api@vX.Y.Z
+```
+
+Each release tag `vX.Y.Z` is mirrored to `api/vX.Y.Z` by CI.
+
 ## Troubleshooting
 
 | Symptom | Likely Cause | Resolution |

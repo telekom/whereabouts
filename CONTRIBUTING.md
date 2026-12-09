@@ -42,7 +42,7 @@ make generate-api         # Regenerate deepcopy + manifests
 ### Dependencies
 
 ```bash
-make update-deps  # go mod tidy && go mod vendor && go mod verify
+make update-deps  # go mod tidy (api/ and root) && go mod vendor && go mod verify
 ```
 
 Dependabot checks daily for direct and indirect Go modules (including the vendor refresh),

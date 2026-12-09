@@ -247,9 +247,16 @@ chart-push-release: ## Push release chart.
 	@GITHUB_TAG="$${GITHUB_TAG}" GITHUB_TOKEN="$${GITHUB_TOKEN}" GITHUB_REPO_OWNER="$${GITHUB_REPO_OWNER}" hack/release/chart-push.sh
 
 .PHONY: verify-api-require
-verify-api-require: ## Fail while go.mod requires the api module at v0.0.0 (unresolvable outside this repo).
-	@if grep -qE '^[[:space:]]*(require[[:space:]]+)?github\.com/telekom/whereabouts/api v0\.0\.0([[:space:]]|$$)' go.mod; then \
-		echo "go.mod requires github.com/telekom/whereabouts/api v0.0.0, which consumers of the root module cannot resolve." >&2; \
-		echo "Run: go get github.com/telekom/whereabouts/api@main && go mod tidy && go mod vendor" >&2; \
+verify-api-require: ## Fail unless go.mod requires the api module at RELEASE_TAG (see api-release-pin).
+	@test -n "$(RELEASE_TAG)" || { echo "usage: make verify-api-require RELEASE_TAG=vX.Y.Z" >&2; exit 1; }
+	@if ! grep -qE '^[[:space:]]*(require[[:space:]]+)?github\.com/telekom/whereabouts/api $(subst .,\.,$(RELEASE_TAG))([[:space:]]|$$)' go.mod; then \
+		echo "go.mod must require github.com/telekom/whereabouts/api $(RELEASE_TAG): consumers of the root module resolve the api module from that tag." >&2; \
+		echo "Run: make api-release-pin RELEASE_TAG=$(RELEASE_TAG), commit, then tag." >&2; \
 		exit 1; \
 	fi
+
+.PHONY: api-release-pin
+api-release-pin: ## Pin go.mod to the api module at RELEASE_TAG before tagging a release.
+	@test -n "$(RELEASE_TAG)" || { echo "usage: make api-release-pin RELEASE_TAG=vX.Y.Z" >&2; exit 1; }
+	go mod edit -require=github.com/telekom/whereabouts/api@$(RELEASE_TAG)
+	go mod vendor

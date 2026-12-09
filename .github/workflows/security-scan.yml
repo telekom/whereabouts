@@ -47,7 +47,9 @@ jobs:
       - name: Run govulncheck
         id: scan
         continue-on-error: true
-        run: govulncheck ./...
+        run: |
+          govulncheck ./...
+          (cd api && govulncheck ./...)
       - name: Report scan status
         if: always() && steps.scan.outcome != 'success'
         run: echo '::warning title=Security scan advisory::govulncheck reported findings or could not complete. See the scan logs.'

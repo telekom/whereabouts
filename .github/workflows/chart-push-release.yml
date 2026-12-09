@@ -27,7 +27,7 @@ jobs:
           cache: false
 
       - name: Verify api module requirement
-        run: make verify-api-require
+        run: make verify-api-require RELEASE_TAG="${GITHUB_REF_NAME}"
 
       - name: Build and Test
         run: make test

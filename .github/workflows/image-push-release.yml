@@ -28,9 +28,6 @@ jobs:
           go-version-file: go.mod
           cache: false
 
-      - name: Verify api module requirement
-        run: make verify-api-require RELEASE_TAG="${GITHUB_REF_NAME}"
-
       - name: Build and Test
         run: make test
 
@@ -209,8 +206,7 @@ jobs:
           push-to-registry: true
 
   # api/ is a separate Go module: Go resolves its versions from api/vX.Y.Z
-  # tags. Tag only after test accepted the release (go.mod pins the
-  # api module to this version).
+  # tags. Tag only after test accepted the release.
   api-module-tag:
     needs: [test]
     if: github.repository_owner == 'telekom'

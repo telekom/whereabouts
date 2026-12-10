@@ -98,6 +98,8 @@ path = [
   ".gitignore",
   "go.mod",
   "go.sum",
+  "api/go.mod",
+  "api/go.sum",
   "hack/gotools/go.mod",
   "hack/gotools/go.sum",
   "hack/gotools/go-licenses/go.mod",
@@ -117,7 +119,7 @@ SPDX-License-Identifier = "CC0-1.0"
 
 # License and notice files
 [[annotations]]
-path = ["LICENSE", "NOTICE"]
+path = ["LICENSE", "NOTICE", "api/LICENSE", "api/NOTICE"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2019 k8snetworkplumbingwg"
 SPDX-License-Identifier = "Apache-2.0"

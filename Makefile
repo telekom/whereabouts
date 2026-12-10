@@ -29,8 +29,8 @@ GOLANGCI_LINT := $(BIN_DIR)/golangci-lint
 # ---------------------------------------------------------------
 GIT_SHA := $(shell git rev-parse --short HEAD 2>/dev/null)
 GIT_TREE_STATE := $(shell test -n "$$(git status --porcelain --untracked-files=no 2>/dev/null)" && echo dirty || echo clean)
-GIT_TAG := $(shell git describe --tags --abbrev=0 --exact-match 2>/dev/null)
-GIT_TAG_LAST := $(shell git describe --tags --abbrev=0 2>/dev/null)
+GIT_TAG := $(shell git describe --tags --match 'v[0-9]*' --abbrev=0 --exact-match 2>/dev/null)
+GIT_TAG_LAST := $(shell git describe --tags --match 'v[0-9]*' --abbrev=0 2>/dev/null)
 VERSION ?= $(GIT_TAG_LAST)
 RELEASE_STATUS := $(if $(strip $(GIT_TAG)),released,unreleased)
 VERSION_PKG := github.com/telekom/whereabouts/pkg/version
@@ -68,11 +68,13 @@ generate: $(CONTROLLER_GEN) ## Generate deepcopy and clientsets/informers/lister
 
 .PHONY: generate-api
 generate-api: manifests generate ## Generate all API artifacts (CRDs + deepcopy + clientsets).
+	$(GO) mod vendor # refresh the vendored copy of the api module
 
 .PHONY: verify-generate-api
 verify-generate-api: generate-api ## Verify all generated API artifacts are committed.
 	git diff --exit-code -- \
 		api/whereabouts.cni.cncf.io \
+		vendor/github.com/telekom/whereabouts/api \
 		config \
 		deployment/whereabouts-chart/crds \
 		hack/openapi-violations.list \
@@ -105,10 +107,12 @@ verify-release-docs: ## Verify release docs and workflow guardrails.
 .PHONY: fmt
 fmt: ## Run go fmt against code.
 	$(GO) fmt ./...
+	$(GO) -C api fmt ./...
 
 .PHONY: vet
 vet: ## Run go vet against code.
-	$(GO) vet ./cmd/... ./pkg/... ./internal/... ./api/whereabouts.cni.cncf.io/...
+	$(GO) vet ./cmd/... ./pkg/... ./internal/...
+	$(GO) -C api vet ./...
 
 ##@ Testing
 
@@ -132,14 +136,17 @@ test-envtest: ## Characterize IPAM, snapshot patches and certificate rotation ag
 .PHONY: lint-staticcheck
 lint-staticcheck: $(STATICCHECK) ## Run staticcheck.
 	$(STATICCHECK) -checks=inherit,-SA1019 ./...
+	cd api && $(STATICCHECK) -checks=inherit,-SA1019 ./...
 
 .PHONY: lint
 lint: $(GOLANGCI_LINT) ## Run golangci-lint.
 	$(GOLANGCI_LINT) run --timeout=5m ./...
+	cd api && $(GOLANGCI_LINT) run --timeout=5m ./...
 
 .PHONY: lint-fix
 lint-fix: $(GOLANGCI_LINT) ## Run golangci-lint with auto-fix.
 	$(GOLANGCI_LINT) run --timeout=5m --fix ./...
+	cd api && $(GOLANGCI_LINT) run --timeout=5m --fix ./...
 
 ##@ Build
 
@@ -195,6 +202,7 @@ kind-helm: ## Create a KinD cluster with whereabouts installed (Helm).
 
 .PHONY: update-deps
 update-deps: ## Update Go dependencies.
+	$(GO) -C api mod tidy
 	$(GO) mod tidy
 	$(GO) mod vendor
 	$(GO) mod verify
@@ -237,3 +245,28 @@ chart-prepare-release: | $(YQ) ; ## Prepare chart for release.
 .PHONY: chart-push-release
 chart-push-release: ## Push release chart.
 	@GITHUB_TAG="$${GITHUB_TAG}" GITHUB_TOKEN="$${GITHUB_TOKEN}" GITHUB_REPO_OWNER="$${GITHUB_REPO_OWNER}" hack/release/chart-push.sh
+
+.PHONY: verify-api-require
+verify-api-require: ## Fail unless go.mod requires the api module at RELEASE_TAG (see api-release-pin).
+	@# The tag comes from the environment (make exports command-line variables), not
+	@# from recipe text, and must be SemVer. Only require directives count: awk compares
+	@# exact fields, so exclude/replace/retract entries cannot satisfy the pin.
+	@printf '%s\n' "$$RELEASE_TAG" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$$' || \
+		{ echo "usage: make verify-api-require RELEASE_TAG=vX.Y.Z (a SemVer tag)" >&2; exit 1; }
+	@if ! awk -v m=github.com/telekom/whereabouts/api -v v="$$RELEASE_TAG" ' \
+		{ sub(/\/\/.*/, ""); n = split($$0, f, " ") } \
+		n == 1 && f[1] == ")" { blk = ""; next } \
+		n == 2 && f[2] == "(" { blk = f[1]; next } \
+		blk == "require" && n == 2 && f[1] == m && f[2] == v { ok = 1 } \
+		blk == "" && n == 3 && f[1] == "require" && f[2] == m && f[3] == v { ok = 1 } \
+		END { exit !ok }' go.mod; then \
+		echo "go.mod must require github.com/telekom/whereabouts/api $$RELEASE_TAG: consumers of the root module resolve the api module from that tag." >&2; \
+		echo "Run: make api-release-pin RELEASE_TAG=$$RELEASE_TAG, commit, then tag." >&2; \
+		exit 1; \
+	fi
+
+.PHONY: api-release-pin
+api-release-pin: ## Pin go.mod to the api module at RELEASE_TAG before tagging a release.
+	@test -n "$(RELEASE_TAG)" || { echo "usage: make api-release-pin RELEASE_TAG=vX.Y.Z" >&2; exit 1; }
+	go mod edit -require=github.com/telekom/whereabouts/api@$(RELEASE_TAG)
+	go mod vendor

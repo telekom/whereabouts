@@ -18,6 +18,7 @@ require (
 	github.com/prometheus/client_model v0.6.3
 	github.com/spf13/cobra v1.10.2
 	github.com/telekom/t-caas-go-library v0.1.8
+	github.com/telekom/whereabouts/api v0.0.0
 	go.uber.org/zap v1.28.0
 	gomodules.xyz/jsonpatch/v2 v2.5.0
 	k8s.io/api v0.37.3
@@ -232,3 +233,5 @@ replace sigs.k8s.io/structured-merge-diff/v4 => sigs.k8s.io/structured-merge-dif
 replace github.com/imdario/mergo => github.com/imdario/mergo v0.3.16
 
 replace golang.org/x/crypto => golang.org/x/crypto v0.55.0
+
+replace github.com/telekom/whereabouts/api => ./api

@@ -47,7 +47,12 @@ jobs:
       - name: Run govulncheck
         id: scan
         continue-on-error: true
-        run: govulncheck ./...
+        run: |
+          # Scan both modules even if the first scan fails.
+          status=0
+          if ! govulncheck ./...; then status=1; fi
+          if ! (cd api && govulncheck ./...); then status=1; fi
+          exit "$status"
       - name: Report scan status
         if: always() && steps.scan.outcome != 'success'
         run: echo '::warning title=Security scan advisory::govulncheck reported findings or could not complete. See the scan logs.'
@@ -140,10 +145,12 @@ jobs:
           go-version-file: go.mod
       - name: Install go-licenses
         run: go -C hack/gotools/go-licenses install github.com/google/go-licenses/v2
+      # The api module is ours (Apache-2.0, covered by LICENSE). go-licenses
+      # cannot map a vendored local replace back to its directory, so skip it.
       - name: Check licenses
-        run: go-licenses check ./... --disallowed_types=forbidden,restricted
+        run: go-licenses check ./... --disallowed_types=forbidden,restricted --ignore github.com/telekom/whereabouts/api
       - name: Generate license report
-        run: go-licenses report ./... 2>/dev/null > licenses.csv || true
+        run: go-licenses report ./... --ignore github.com/telekom/whereabouts/api 2>/dev/null > licenses.csv || true
       - name: Upload license report
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

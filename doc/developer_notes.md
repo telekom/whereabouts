@@ -20,10 +20,15 @@
 ## Dependencies
 
 ```bash
+go -C api mod tidy
 go mod tidy
 go mod vendor
 go mod verify
 ```
+
+`api/` is a separate Go module (`github.com/telekom/whereabouts/api`) that the root
+module vendors through `replace … => ./api`. After editing `api/`, run `go mod vendor`
+(or `make generate-api`): builds use the vendored copy.
 
 Or use the convenience target: `make update-deps`
 
@@ -40,7 +45,9 @@ To run them independently:
 
 ```bash
 go vet ./...
+go -C api vet ./...
 ./bin/staticcheck ./...
+(cd api && ../bin/staticcheck ./...)
 ```
 
 ## Testing Framework

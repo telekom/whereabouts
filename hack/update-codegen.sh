@@ -23,6 +23,17 @@ SCRIPT_ROOT=$(dirname "${BASH_SOURCE[0]}")/..
 CODEGEN_PKG=${CODEGEN_PKG:-$(cd "${SCRIPT_ROOT}"; ls -d -1 ./vendor/k8s.io/code-generator 2>/dev/null || echo ../code-generator)}
 source "${CODEGEN_PKG}/kube_codegen.sh"
 
+# api/ is a separate Go module. The generators load packages from both
+# modules, so give them a throwaway workspace (not committed: a go.work in
+# the repo root would break `go mod tidy/vendor`).
+# Workspace mode rejects -mod=mod/-mod=vendor, so drop any -mod from GOFLAGS.
+GOFLAGS="$(printf '%s' "${GOFLAGS:-}" | sed -E 's/(^| )-mod=[^ ]*//g')"
+export GOFLAGS
+export GOWORK="$(cd "${SCRIPT_ROOT}" && pwd -P)/bin/codegen.work"
+mkdir -p "$(dirname "${GOWORK}")"
+rm -f "${GOWORK}"
+go work init "${SCRIPT_ROOT}" "${SCRIPT_ROOT}/api"
+
 THIS_PKG="github.com/telekom/whereabouts"
 
 kube::codegen::gen_openapi \

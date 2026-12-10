@@ -596,6 +596,14 @@ The typeface used in the logo is [AZONIX](https://www.dafont.com/azonix.font), b
 
 The IPAM configuration format (JSON `ipam` block) is stable and follows semver. CRD API types in `whereabouts.cni.cncf.io/v1alpha1` are pre-GA: while we avoid breaking changes, the `v1alpha1` designation means the schema may evolve. The internal Go packages (`pkg/allocate`, `pkg/storage`, etc.) are not part of the public API.
 
+The CRD Go types are a separate module, so consumers don't inherit the plugin's dependencies:
+
+```
+go get github.com/telekom/whereabouts/api@vX.Y.Z
+```
+
+Each release `vX.Y.Z` also gets the tag `api/vX.Y.Z`, starting with the first release that contains the module (until then, use `@main`). Before tagging a release, run `make api-release-pin RELEASE_TAG=vX.Y.Z` and commit the result: the release workflow refuses a tag whose `go.mod` does not require the api module at that version, and creates `api/vX.Y.Z` once the release is accepted. When you switch to it, upgrade or drop any requirement on the root module `github.com/telekom/whereabouts` at a version that still contains `api/`, otherwise Go reports an ambiguous import. The typed clientset, listers and informers stay in the root module (`pkg/generated`).
+
 ## Troubleshooting
 
 | Symptom | Likely Cause | Resolution |

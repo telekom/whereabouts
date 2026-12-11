@@ -33,6 +33,9 @@ func TestValidateTagRejectsInjectionShapedTags(t *testing.T) {
 		"v1.2.3\nnext",
 		"v1.2.3-",
 		"v1.2.3-rc.",
+		"v01.2.3",
+		"v0.5.1-01",
+		"v0.5.1-alpha..1",
 	} {
 		t.Run(strings.ReplaceAll(tag, "\n", "\\n"), func(t *testing.T) {
 			output, err := runValidateTag(t, tag)

@@ -28,7 +28,9 @@ go mod verify
 
 `api/` is a separate Go module (`github.com/telekom/whereabouts/api`) that the root
 module vendors through `replace … => ./api`. After editing `api/`, run `go mod vendor`
-(or `make generate-api`): builds use the vendored copy.
+(or `make generate-api`): builds use the vendored copy. The root `go.mod` keeps
+`require github.com/telekom/whereabouts/api v0.0.0`; a release needs only the `vX.Y.Z`
+tag, for which CI creates `api/vX.Y.Z`.
 
 Or use the convenience target: `make update-deps`
 

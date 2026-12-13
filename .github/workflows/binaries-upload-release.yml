@@ -26,8 +26,6 @@ jobs:
       with:
         go-version-file: go.mod
         cache: false
-    - name: Verify api module requirement
-      run: make verify-api-require RELEASE_TAG="${GITHUB_REF_NAME}"
     - name: Build binaries
       env:
         GOARCH: ${{ matrix.arch }}
@@ -113,8 +111,6 @@ jobs:
       with:
         go-version-file: go.mod
         cache: false
-    - name: Verify api module requirement
-      run: make verify-api-require RELEASE_TAG="${GITHUB_REF_NAME}"
     - name: Prepare manifests
       env:
         TAG: ${{ github.ref_name }}

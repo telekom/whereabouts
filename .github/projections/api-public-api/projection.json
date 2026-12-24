@@ -1,0 +1,24 @@
+{
+  "id": "api-public-api",
+  "title": "API module public API",
+  "description": "The exported Go API of github.com/telekom/whereabouts/api. Each change is classified as breaking, additive or compatible by the rules of Go's apidiff.",
+  "extractor": "go-public-api",
+  "renderer": "api",
+  "comparator": "api-compatibility",
+  "inputs": {
+    "module": "api"
+  },
+  "execution": {
+    "environment": [
+      "HOME",
+      "GOPATH",
+      "GOCACHE",
+      "GOMODCACHE"
+    ]
+  },
+  "presentation": {
+    "versionAttributes": [
+      "value"
+    ]
+  }
+}

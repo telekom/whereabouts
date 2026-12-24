@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Deutsche Telekom AG
+#
+# SPDX-License-Identifier: CC0-1.0
+
+format: projections.rule-tests
+version: 0
+cases:
+  - name: the root module is reported, other modules are not
+    extraction:
+      protocolVersion: 0
+      schema: graph/v0
+      entities:
+        - {id: root, kind: package, label: github.com/telekom/whereabouts}
+        - {id: apimachinery, kind: package, label: k8s.io/apimachinery}
+      relationships: []
+    expect:
+      api-module-stands-alone:
+        outcome: violation
+        violations: [{entity: root}]

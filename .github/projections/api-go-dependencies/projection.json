@@ -1,0 +1,18 @@
+{
+  "id": "api-go-dependencies",
+  "title": "API module Go dependencies",
+  "description": "The modules api/go.mod requires: what every importer of the API types takes on.",
+  "extractor": "go-dependencies",
+  "renderer": "dependencies",
+  "inputs": {
+    "module": "api"
+  },
+  "presentation": {
+    "versionAttributes": [
+      "version",
+      "replace",
+      "go",
+      "toolchain"
+    ]
+  }
+}

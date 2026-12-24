@@ -1,0 +1,15 @@
+{
+  "id": "go-dependencies",
+  "title": "Go dependencies",
+  "description": "The modules the root go.mod requires.",
+  "extractor": "go-dependencies",
+  "renderer": "dependencies",
+  "presentation": {
+    "versionAttributes": [
+      "version",
+      "replace",
+      "go",
+      "toolchain"
+    ]
+  }
+}

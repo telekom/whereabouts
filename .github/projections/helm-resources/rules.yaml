@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: 2026 Deutsche Telekom AG
+#
+# SPDX-License-Identifier: CC0-1.0
+
+format: projections.rules
+version: 0
+rules:
+  - id: default-install-is-unprivileged
+    description: >-
+      With default values no container runs privileged. cniPrivileged=true is an
+      opt-out for the person who installs the chart, not a default.
+    enforcement: required
+    must:
+      select: {kind: resource}
+      expression: >-
+        item.data.values.all(field, !field.endsWith('.securityContext.privileged')
+        || item.data.values[field] == false)
+      message: prose.code(item.id) + ' has a privileged container with the default values.'
+
+  - id: rbac-without-wildcards
+    description: >-
+      The chart's roles name their API groups, resources and verbs; a wildcard
+      (also a partial one such as */status) would also grant what the cluster adds later.
+    enforcement: required
+    must:
+      select: {kind: resource, data: {provider: rbac.authorization.k8s.io}}
+      expression: >-
+        item.data.values.all(field, !field.startsWith('rules[')
+        || !string(item.data.values[field]).contains('"*'))
+      message: prose.code(item.id) + ' grants a wildcard.'

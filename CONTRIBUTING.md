@@ -153,6 +153,56 @@ cd e2e/e2e_node_slice && godotenv -f ../../e2e/.env go test -v . -timeout=1h
 - Run `make test` before submitting.
 - Update documentation if you change configuration or behavior.
 
+## Projections
+
+The `Projections` workflow uses
+[githubnext/projections](https://github.com/githubnext/projections) to show what
+a pull request changes beyond its diff. A second workflow posts the result as
+one comment with images and links to interactive viewers. There is no comment
+when no projection changes. The definitions are in `.github/projections/<id>/`:
+
+| Projection | Shows |
+|---|---|
+| `api-public-api` | Exported Go API of the `api` module; each change is marked breaking, additive or compatible |
+| `api-go-dependencies` | Modules that `api/go.mod` requires. Rule: it never requires the root module |
+| `go-dependencies` | Modules that the root `go.mod` requires |
+| `helm-resources` | CRDs and the chart rendered with its default values, field by field. Rules: no privileged container, no wildcard in RBAC |
+| `workflow-test` | Jobs and E2E suites of `test.yml` |
+
+`vendor/` is not projected.
+
+A change never fails the check. A broken structural rule or a projection that
+cannot be extracted does, and `all-checks-green` then blocks the merge.
+
+To run it locally, install the
+[Projections CLI](https://github.com/githubnext/projections/blob/main/docs/setup/install.md)
+and Go and Helm. `--trust` runs code from the checkout, so use it only on code you
+have reviewed:
+
+```bash
+projections compare --all --trust origin/main...HEAD   # what your branch changes
+projections view --trust                               # interactive viewer
+projections check -p api-go-dependencies -p helm-resources --trust --no-render
+```
+
+The last command checks the rules and their tests. When you add a rule, add
+cases to `rules.test.yaml` beside it. If it is the first rule of a projection,
+also add that projection to the `projections check` step of the workflow.
+
+Dependabot updates Projections. The version is written only in the `uses:`
+lines: the workflow reads the CLI version from the comment behind the SHA, so
+keep that comment when you edit the line. Changes to
+`projections-pull-request.yml` take effect only after they are merged, because
+GitHub runs it from `main`.
+
+The comment needs a `Projections` run for the base commit. Dependabot
+auto-merges do not start one, so the comment can say that it waits for the base
+branch. The job summary of the pull request's `Projections` run lists the
+changes in that case too.
+
+The comment's images are stored on the `projections-snapshots` branch. Do not
+delete it: old comments would lose their images.
+
 ## Reporting Issues
 
 Open an issue on GitHub with:

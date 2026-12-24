@@ -82,6 +82,7 @@ path = [
   ".github/workflows/*.yml",
   ".github/**/*.md",
   ".github/ISSUE_TEMPLATE/**",
+  ".github/projections/**",
   ".github/CODEOWNERS",
   ".github/dependabot.yml",
   ".github/copilot-instructions.md",

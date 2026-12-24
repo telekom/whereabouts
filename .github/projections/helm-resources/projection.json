@@ -1,0 +1,20 @@
+{
+  "id": "helm-resources",
+  "title": "Helm chart resources",
+  "description": "The Kubernetes objects the Helm chart renders with its default values, and its CRDs: changed fields, references and permissions.",
+  "extractor": "kubernetes-resources",
+  "renderer": "infrastructure",
+  "inputs": {
+    "helm": {
+      "chart": "deployment/whereabouts-chart",
+      "releaseName": "whereabouts",
+      "namespace": "kube-system"
+    },
+    "paths": [
+      "deployment/whereabouts-chart/crds/*.yaml"
+    ]
+  },
+  "relevance": [
+    "deployment/whereabouts-chart/**"
+  ]
+}

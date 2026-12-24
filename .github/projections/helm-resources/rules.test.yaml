@@ -1,0 +1,48 @@
+# SPDX-FileCopyrightText: 2026 Deutsche Telekom AG
+#
+# SPDX-License-Identifier: CC0-1.0
+
+format: projections.rule-tests
+version: 0
+cases:
+  - name: a privileged container and a wildcard are reported once each
+    extraction:
+      protocolVersion: 0
+      schema: architecture/v0
+      entities:
+        - id: DaemonSet:cni
+          kind: resource
+          label: cni
+          data:
+            provider: apps
+            values: {'spec.template.spec.containers[cni].securityContext.privileged': true}
+        - id: Deployment:operator
+          kind: resource
+          label: operator
+          data:
+            provider: apps
+            values:
+              'spec.replicas': 2
+              'spec.template.spec.containers[manager].securityContext.privileged': false
+        - id: ClusterRole:cni
+          kind: resource
+          label: cni
+          data:
+            provider: rbac.authorization.k8s.io
+            values: {'metadata.name': cni, 'rules[0].resources': '["ippools"]', 'rules[0].verbs': '["*"]'}
+        - id: ClusterRole:operator
+          kind: resource
+          label: operator
+          data:
+            provider: rbac.authorization.k8s.io
+            values: {'metadata.name': operator, 'rules[0].verbs': '["get","list"]'}
+      relationships: []
+    expect:
+      default-install-is-unprivileged:
+        outcome: violation
+        selected: 2
+        violations: [{entity: 'DaemonSet:cni'}]
+      rbac-without-wildcards:
+        outcome: violation
+        selected: 2
+        violations: [{entity: 'ClusterRole:cni'}]

@@ -2,7 +2,7 @@ module github.com/telekom/whereabouts/api
 
 go 1.26.0
 
-require k8s.io/apimachinery v0.37.3
+require k8s.io/apimachinery v0.37.4
 
 require (
 	github.com/fxamacker/cbor/v2 v2.9.1 // indirect

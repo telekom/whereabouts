@@ -26,6 +26,10 @@ jobs:
       with:
         go-version-file: go.mod
         cache: false
+    - name: Validate release tag
+      env:
+        TAG: ${{ github.ref_name }}
+      run: bash hack/release/validate-tag.sh "${TAG}"
     - name: Build binaries
       env:
         GOARCH: ${{ matrix.arch }}

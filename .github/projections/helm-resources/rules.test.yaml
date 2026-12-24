@@ -5,7 +5,7 @@
 format: projections.rule-tests
 version: 0
 cases:
-  - name: a privileged container and a wildcard are reported once each
+  - name: privileged containers of every workload kind and wildcards are reported
     extraction:
       protocolVersion: 0
       schema: architecture/v0
@@ -24,12 +24,24 @@ cases:
             values:
               'spec.replicas': 2
               'spec.template.spec.containers[manager].securityContext.privileged': false
+        - id: CronJob:cleanup
+          kind: resource
+          label: cleanup
+          data:
+            provider: batch
+            values: {'spec.jobTemplate.spec.template.spec.initContainers[init].securityContext.privileged': true}
         - id: ClusterRole:cni
           kind: resource
           label: cni
           data:
             provider: rbac.authorization.k8s.io
             values: {'metadata.name': cni, 'rules[0].resources': '["ippools"]', 'rules[0].verbs': '["*"]'}
+        - id: ClusterRole:status
+          kind: resource
+          label: status
+          data:
+            provider: rbac.authorization.k8s.io
+            values: {'metadata.name': status, 'rules[0].resources': '["*/status"]'}
         - id: ClusterRole:operator
           kind: resource
           label: operator
@@ -40,9 +52,9 @@ cases:
     expect:
       default-install-is-unprivileged:
         outcome: violation
-        selected: 2
-        violations: [{entity: 'DaemonSet:cni'}]
+        selected: 6
+        violations: [{entity: 'CronJob:cleanup'}, {entity: 'DaemonSet:cni'}]
       rbac-without-wildcards:
         outcome: violation
-        selected: 2
-        violations: [{entity: 'ClusterRole:cni'}]
+        selected: 3
+        violations: [{entity: 'ClusterRole:cni'}, {entity: 'ClusterRole:status'}]

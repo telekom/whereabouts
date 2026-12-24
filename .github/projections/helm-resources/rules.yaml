@@ -11,7 +11,7 @@ rules:
       opt-out for the person who installs the chart, not a default.
     enforcement: required
     must:
-      select: {kind: resource, data: {provider: apps}}
+      select: {kind: resource}
       expression: >-
         item.data.values.all(field, !field.endsWith('.securityContext.privileged')
         || item.data.values[field] == false)
@@ -20,11 +20,11 @@ rules:
   - id: rbac-without-wildcards
     description: >-
       The chart's roles name their API groups, resources and verbs; a wildcard
-      would also grant what the cluster adds later.
+      (also a partial one such as */status) would also grant what the cluster adds later.
     enforcement: required
     must:
       select: {kind: resource, data: {provider: rbac.authorization.k8s.io}}
       expression: >-
         item.data.values.all(field, !field.startsWith('rules[')
-        || !string(item.data.values[field]).contains('"*"'))
+        || !string(item.data.values[field]).contains('"*'))
       message: prose.code(item.id) + ' grants a wildcard.'

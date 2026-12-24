@@ -35,10 +35,29 @@ updates:
       - "dependencies"
       - "go"
   - package-ecosystem: gomod
-    directory: "/"
+    directories:
+      - "/"
+      - "/api"
     allow:
       - dependency-type: all
     ignore:
+      # k8s.io 0.38 and kube-openapi from 2026-10 on use
+      # structured-merge-diff/v7. controller-runtime v0.25 uses v6 and does not
+      # compile with them. Drop these entries with controller-runtime v0.26.
+      # Listed one by one: k8s.io/klog/v2 has versions above 0.38.
+      - dependency-name: "k8s.io/api"
+        versions: [">= 0.38.0"]
+      - dependency-name: "k8s.io/apiextensions-apiserver"
+        versions: [">= 0.38.0"]
+      - dependency-name: "k8s.io/apimachinery"
+        versions: [">= 0.38.0"]
+      - dependency-name: "k8s.io/client-go"
+        versions: [">= 0.38.0"]
+      - dependency-name: "k8s.io/code-generator"
+        versions: [">= 0.38.0"]
+      - dependency-name: "k8s.io/kube-aggregator"
+        versions: [">= 0.38.0"]
+      - dependency-name: "k8s.io/kube-openapi"
       # Indirect (via cert-controller) on a pseudo-version. Dependabot
       # resolves it to the root module's v0.20.0 tag, which does not contain
       # the constraint package, and every update run fails. It moves with

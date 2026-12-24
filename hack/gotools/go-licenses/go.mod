@@ -1,6 +1,6 @@
 module github.com/telekom/whereabouts/hack/gotools/go-licenses
 
-go 1.27.4
+go 1.27.5
 
 tool github.com/google/go-licenses/v2
 

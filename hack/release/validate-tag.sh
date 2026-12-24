@@ -11,7 +11,10 @@ if [ -z "${tag}" ]; then
     exit 1
 fi
 
-if [[ ! "${tag}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$ ]]; then
-    echo "ERROR: release tag must match vMAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCH-PRERELEASE"
+id='(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)'
+semver="^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-${id}(\.${id})*)?$"
+
+if [[ ! "${tag}" =~ ${semver} ]]; then
+    echo "ERROR: release tag must match SemVer 2.0.0 vMAJOR.MINOR.PATCH or vMAJOR.MINOR.PATCH-PRERELEASE"
     exit 1
 fi

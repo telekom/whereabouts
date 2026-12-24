@@ -20,14 +20,16 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Validate release tag
+        env:
+          TAG: ${{ github.ref_name }}
+        run: bash hack/release/validate-tag.sh "${TAG}"
+
       - name: Install Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
           cache: false
-
-      - name: Verify api module requirement
-        run: make verify-api-require RELEASE_TAG="${GITHUB_REF_NAME}"
 
       - name: Build and Test
         run: make test

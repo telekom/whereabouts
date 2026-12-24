@@ -277,7 +277,7 @@ github.com/spf13/pflag
 ## explicit; go 1.26.10
 github.com/telekom/t-caas-go-library/pkg/certrotation
 github.com/telekom/t-caas-go-library/pkg/netutil
-# github.com/telekom/whereabouts/api v0.0.0 => ./api
+# github.com/telekom/whereabouts/api v0.0.24 => ./api
 ## explicit; go 1.26.0
 github.com/telekom/whereabouts/api/whereabouts.cni.cncf.io/v1alpha1
 # github.com/vishvananda/netns v0.0.5

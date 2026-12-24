@@ -18,7 +18,7 @@ require (
 	github.com/prometheus/client_model v0.6.3
 	github.com/spf13/cobra v1.10.2
 	github.com/telekom/t-caas-go-library v0.1.9
-	github.com/telekom/whereabouts/api v0.0.0
+	github.com/telekom/whereabouts/api v0.0.24
 	go.uber.org/zap v1.28.0
 	gomodules.xyz/jsonpatch/v2 v2.5.0
 	k8s.io/api v0.37.4

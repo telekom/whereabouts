@@ -124,9 +124,10 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2019 k8snetworkplumbingwg"
 SPDX-License-Identifier = "Apache-2.0"
 
-# Vendor directory — third-party code
+# Vendor directory — third-party code. "override" ignores SPDX tags in vendored
+# files: each new one would otherwise need its license text in LICENSES/.
 [[annotations]]
 path = ["vendor/**"]
-precedence = "aggregate"
+precedence = "override"
 SPDX-FileCopyrightText = "NONE"
 SPDX-License-Identifier = "LicenseRef-Vendor"

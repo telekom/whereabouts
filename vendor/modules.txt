@@ -1,5 +1,5 @@
-# dario.cat/mergo v1.0.2
-## explicit; go 1.13
+# dario.cat/mergo v1.1.0
+## explicit; go 1.18
 dario.cat/mergo
 # github.com/Masterminds/semver/v3 v3.5.0
 ## explicit; go 1.21
@@ -102,7 +102,7 @@ github.com/go-openapi/go-yaml/parser/internal/group
 github.com/go-openapi/go-yaml/parser/internal/key
 github.com/go-openapi/go-yaml/parser/internal/probe
 github.com/go-openapi/go-yaml/token
-# github.com/go-openapi/jsonpointer v1.0.4
+# github.com/go-openapi/jsonpointer v1.0.5
 ## explicit; go 1.26.0
 github.com/go-openapi/jsonpointer
 github.com/go-openapi/jsonpointer/jsonname
